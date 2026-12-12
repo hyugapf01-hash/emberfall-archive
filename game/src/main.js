@@ -189,7 +189,7 @@ function playCard(handIdx, targetKey){
       const targets = d.target==='all' ? c.enemies.filter(e=>e.hp>0) : [target].filter(Boolean);
       for(const e of targets){
         let dmg = d.dmg + c.strength;
-        if(c.weakTurns>0) dmg = Math.floor(dmg*0.75);
+        if(c.weakActive) dmg = Math.floor(dmg*0.75);
         if(d.bonusLow && e.hp < e.maxHp/2) dmg += d.bonusLow;
         damageEnemy(e, dmg);
       }
@@ -206,7 +206,9 @@ function playCard(handIdx, targetKey){
   if(d.heal) S.hp = Math.min(S.maxHp, S.hp + d.heal);
   if(d.selfDmg) S.hp -= d.selfDmg;
   if(d.draw) drawCards(d.draw);
-  (d.exhaust ? c.exhaust : c.discard).push(card);
+  // Powers stay in effect for the whole fight, so the card itself exhausts:
+  // it can never be reshuffled and replayed to stack its effect.
+  (d.exhaust || d.type==='pwr' ? c.exhaust : c.discard).push(card);
   S.log = `You play ${d.name}.`;
   afterAction();
 }
@@ -220,6 +222,7 @@ function endTurn(){
   const c = S.combat;
   c.discard.push(...c.hand); c.hand=[]; c.selected=null;
   for(const e of c.enemies.filter(e=>e.hp>0)){
+    e.block = 0; // enemy Block fades at the start of its turn, like the player's
     const m = intentOf(e).move;
     if(m[0]==='atk' || m[0]==='multi'){
       const times = m[0]==='multi' ? m[2] : 1;
@@ -227,12 +230,12 @@ function endTurn(){
         const raw = Math.max(0, Math.floor((m[1]+e.strength)*(e.weak?0.75:1)));
         damagePlayer(raw);
         if(c.thorns>0){ e.hp -= c.thorns; floatText(e,`🌹-${c.thorns}`); }
-        if(S.hp<=0) break;
+        if(S.hp<=0 || e.hp<=0) break; // thorns can kill mid-flurry: no more hits
       }
       S.log = `${e.name} attacks!`;
     } else if(m[0]==='def'){ e.block += m[1]; S.log=`${e.name} braces behind its pages.`; }
     else if(m[0]==='buf'){ e.strength += m[1]; S.log=`${e.name} grows bolder (+${m[1]} Strength).`; }
-    else { c.weakTurns = (c.weakTurns||0)+1; S.log=`${e.name} dampens your flame — your attacks weaken next turn.`; }
+    else { c.weakNext = true; S.log=`${e.name} dampens your flame — your attacks weaken next turn.`; }
     e.moveIdx++;
     if(e.vuln>0) e.vuln--;
     if(e.weak>0) e.weak--;
@@ -243,10 +246,9 @@ function endTurn(){
   c.turn++; S.turns++;
   c.block = c.blockPerTurn;
   if(c.regen) S.hp = Math.min(S.maxHp, S.hp + c.regen);
-  // weakTurns counts down at the END of the player's weakened turn (in endTurn's
-  // next call it is already spent), so just age it here after one full turn.
-  if(c.weakAged){ c.weakTurns=0; c.weakAged=false; }
-  else if(c.weakTurns>0){ c.weakAged=true; S.log+=' Your flame is dampened: attacks deal 25% less this turn.'; }
+  // Weak applied during the enemy phase bites for exactly the coming turn.
+  c.weakActive = !!c.weakNext; c.weakNext = false;
+  if(c.weakActive) S.log+=' Your flame is dampened: attacks deal 25% less this turn.';
   c.energy = 3;
   drawCards(5);
   render();
@@ -370,7 +372,7 @@ function cardHTML(card, opts={}){
     ${opts.act?`data-act="${opts.act}" data-i="${opts.i}"`:''} title="${esc(d.name)}">
     <span class="cost">${d.cost}</span><h4>${esc(d.name)}</h4>
     <div class="art">${d.art}</div>
-    <div class="type">${d.type==='atk'?'Attack':d.type==='skl'?'Skill':'Power'}${d.exhaust?' · Exhaust':''}</div>
+    <div class="type">${d.type==='atk'?'Attack':d.type==='skl'?'Skill':'Power'}${d.exhaust||d.type==='pwr'?' · Exhaust':''}</div>
     <p>${esc(d.text(d))}</p>
     ${opts.hot?`<span class="hot">${opts.hot}</span>`:''}
   </button>`;
@@ -456,7 +458,7 @@ function renderCombat(){
           ${badges([c.block&&[`🛡 ${c.block} Block`,'block'], c.strength&&[`✦ +${c.strength} Strength`,'buff'],
                     c.thorns&&[`🌹 ${c.thorns} Thorns`,'buff'], c.regen&&[`🦅 Regen ${c.regen}`,'buff'],
                     c.blockPerTurn&&[`🗼 +${c.blockPerTurn} Block/turn`,'buff'],
-                    c.weakTurns&&['💧 Weak — attacks -25%','debuff']])}
+                    c.weakActive&&['💧 Weak — attacks -25%','debuff']])}
         </div></div>
       <div class="enemies">${enemies}</div>
     </div>

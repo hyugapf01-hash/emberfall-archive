@@ -76,7 +76,7 @@ export const RELICS = {
   brasskey:  { name:'Brass Bookmark', art:'🔖', text:'Draw 1 extra card on turn 1.' },
   inkwell:   { name:'Bottomless Inkwell', art:'⚱', text:'+1 Energy on turn 1.' },
   thornpin:  { name:'Thorn Pin', art:'📌', text:'Start each fight with 2 Thorns.' },
-  coinpurse: { name:'Singed Coin Purse', art:'👛', text:'Gain 25% more gold.' },
+  coinpurse: { name:'Singed Coin Purse', art:'👛', text:'Gain 25% more gold from fights.' },
   stonepage: { name:'Stone Page', art:'🪨', text:'Start each fight with 8 Block.' },
   quill:     { name:'Sharpened Quill', art:'🪶', text:'Start each fight with 1 Strength.' },
   lantern:   { name:'Reading Lantern', art:'🏮', text:'Max HP +12 (and heal 12).' },
