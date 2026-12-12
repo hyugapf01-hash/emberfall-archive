@@ -1,0 +1,93 @@
+// Emberfall Archive — all content is original: cards, foes, relics, rooms.
+// Card fields: cost, type (atk/skl/pwr), target (one/all/self/none),
+// dmg/hits/block/draw/energy/heal, statuses, exhaust, and an upgrade delta.
+export const CARDS = {
+  strike:   { name:'Ember Strike', cost:1, type:'atk', art:'⚔', target:'one', dmg:7, up:{dmg:10},
+              text:c=>`Deal ${c.dmg} damage.` },
+  guard:    { name:'Archive Guard', cost:1, type:'skl', art:'🛡', target:'self', block:6, up:{block:9},
+              text:c=>`Gain ${c.block} Block.` },
+  jab:      { name:'Quill Jab', cost:0, type:'atk', art:'🪶', target:'one', dmg:4, up:{dmg:6},
+              text:c=>`Deal ${c.dmg} damage.` },
+  sweep:    { name:'Cinder Sweep', cost:1, type:'atk', art:'🌋', target:'all', dmg:5, up:{dmg:7},
+              text:c=>`Deal ${c.dmg} damage to ALL enemies.` },
+  twin:     { name:'Twin Marginalia', cost:1, type:'atk', art:'✒', target:'one', dmg:4, hits:2, up:{dmg:5},
+              text:c=>`Deal ${c.dmg} damage ${c.hits} times.` },
+  heavy:    { name:'Falling Folio', cost:2, type:'atk', art:'📕', target:'one', dmg:15, up:{dmg:20},
+              text:c=>`Deal ${c.dmg} damage.` },
+  siphon:   { name:'Ink Siphon', cost:1, type:'atk', art:'🖋', target:'one', dmg:6, draw:1, up:{dmg:8},
+              text:c=>`Deal ${c.dmg} damage. Draw ${c.draw} card.` },
+  expose:   { name:'Redact & Expose', cost:1, type:'skl', art:'🔍', target:'one', vuln:2, up:{vuln:3},
+              text:c=>`Apply ${c.vuln} Vulnerable. (Takes 50% more damage.)` },
+  weaken:   { name:'Dampen the Flame', cost:1, type:'skl', art:'💧', target:'all', weak:2, up:{weak:3},
+              text:c=>`Apply ${c.weak} Weak to ALL enemies. (They deal 25% less.)` },
+  ward:     { name:'Warded Margin', cost:1, type:'skl', art:'🧱', target:'self', block:4, draw:1, up:{block:7},
+              text:c=>`Gain ${c.block} Block. Draw ${c.draw} card.` },
+  surge:    { name:'Kindled Surge', cost:0, type:'skl', art:'🔥', target:'self', energy:1, exhaust:true, up:{energy:2},
+              text:c=>`Gain ${c.energy} Energy. Exhaust.` },
+  study:    { name:'Deep Study', cost:1, type:'skl', art:'📚', target:'self', draw:3, up:{draw:4},
+              text:c=>`Draw ${c.draw} cards.` },
+  mend:     { name:'Patch the Binding', cost:1, type:'skl', art:'🩹', target:'self', heal:6, exhaust:true, up:{heal:10},
+              text:c=>`Heal ${c.heal} HP. Exhaust.` },
+  thorns:   { name:'Briar Bookplate', cost:1, type:'pwr', art:'🌹', target:'self', thorns:3, up:{thorns:5},
+              text:c=>`Power: attackers take ${c.thorns} damage.` },
+  might:    { name:'Authorial Might', cost:1, type:'pwr', art:'✍', target:'self', strength:2, up:{strength:3},
+              text:c=>`Power: gain ${c.strength} Strength. (Attacks hit harder.)` },
+  phoenix:  { name:'Phoenix Footnote', cost:2, type:'pwr', art:'🦅', target:'self', regen:3, up:{regen:5},
+              text:c=>`Power: heal ${c.regen} HP each turn.` },
+  barrage:  { name:'Footnote Barrage', cost:2, type:'atk', art:'💥', target:'all', dmg:4, hits:2, up:{dmg:5},
+              text:c=>`Deal ${c.dmg} damage to ALL enemies, ${c.hits} times.` },
+  execute:  { name:'Final Revision', cost:2, type:'atk', art:'🗡', target:'one', dmg:11, bonusLow:11, up:{dmg:14,bonusLow:14},
+              text:c=>`Deal ${c.dmg} damage. If the enemy is below half HP, deal ${c.bonusLow} more.` },
+  aegis:    { name:'Aegis of Ash', cost:2, type:'skl', art:'🏰', target:'self', block:14, up:{block:19},
+              text:c=>`Gain ${c.block} Block.` },
+  gamble:   { name:'Marginal Gamble', cost:0, type:'skl', art:'🎲', target:'self', draw:2, exhaust:true, up:{draw:3},
+              text:c=>`Draw ${c.draw} cards. Exhaust.` },
+  burn:     { name:'Set the Stacks Alight', cost:2, type:'atk', art:'☄', target:'all', dmg:9, selfDmg:3, up:{dmg:13},
+              text:c=>`Deal ${c.dmg} damage to ALL enemies. Take ${c.selfDmg} damage.` },
+  leech:    { name:'Vellum Leech', cost:1, type:'atk', art:'🦇', target:'one', dmg:5, heal:3, up:{dmg:7,heal:4},
+              text:c=>`Deal ${c.dmg} damage. Heal ${c.heal} HP.` },
+  fortress: { name:'Living Fortress', cost:3, type:'pwr', art:'🗼', target:'self', blockPerTurn:6, up:{blockPerTurn:9},
+              text:c=>`Power: gain ${c.blockPerTurn} Block each turn.` },
+  comet:    { name:'Comet of First Drafts', cost:3, type:'atk', art:'🌠', target:'one', dmg:26, up:{dmg:34},
+              text:c=>`Deal ${c.dmg} damage.` },
+};
+export const STARTER_DECK = ['strike','strike','strike','strike','guard','guard','guard','jab','sweep','ward'];
+export const REWARD_POOL = Object.keys(CARDS).filter(k => !['strike','guard'].includes(k));
+
+export const ENEMIES = {
+  moth:    { name:'Cinder Moth', art:'🦋', hp:[26,32], moves:[['atk',6],['atk',8],['buf',2]] },
+  imp:     { name:'Footnote Imp', art:'👺', hp:[30,38], moves:[['atk',7],['multi',4,2],['def',8]] },
+  golem:   { name:'Shelf Golem', art:'🗿', hp:[48,58], moves:[['atk',11],['def',12],['atk',13]] },
+  wraith:  { name:'Index Wraith', art:'👻', hp:[34,42], moves:[['atk',9],['weak',1],['multi',5,2]] },
+  knight:  { name:'Ashen Knight', art:'♞', hp:[55,66], moves:[['atk',12],['def',10],['multi',6,2],['buf',2]] },
+  serpent: { name:'Margin Serpent', art:'🐍', hp:[38,46], moves:[['multi',4,3],['atk',10],['weak',1]] },
+  owl:     { name:'Night Librarian', art:'🦉', hp:[44,54], moves:[['atk',10],['buf',3],['def',14],['multi',6,2]] },
+  brute:   { name:'Ogre Archivist', art:'👹', hp:[62,74], moves:[['atk',15],['atk',9],['def',10]] },
+  boss:    { name:'THE LAST EDITOR', art:'🐉', hp:[150,150], moves:[['atk',16],['multi',7,3],['buf',3],['def',18],['atk',20]] },
+};
+export const ENCOUNTERS = {
+  battle: [['moth'],['imp'],['moth','moth'],['wraith'],['serpent'],['imp','moth'],['golem'],['wraith','imp']],
+  elite:  [['knight'],['owl'],['brute'],['knight','moth'],['golem','wraith']],
+  boss:   [['boss']],
+};
+
+export const RELICS = {
+  emberheart:{ name:'Ember Heart', art:'❤', text:'Heal 6 HP after every fight.' },
+  brasskey:  { name:'Brass Bookmark', art:'🔖', text:'Draw 1 extra card on turn 1.' },
+  inkwell:   { name:'Bottomless Inkwell', art:'⚱', text:'+1 Energy on turn 1.' },
+  thornpin:  { name:'Thorn Pin', art:'📌', text:'Start each fight with 2 Thorns.' },
+  coinpurse: { name:'Singed Coin Purse', art:'👛', text:'Gain 25% more gold.' },
+  stonepage: { name:'Stone Page', art:'🪨', text:'Start each fight with 8 Block.' },
+  quill:     { name:'Sharpened Quill', art:'🪶', text:'Start each fight with 1 Strength.' },
+  lantern:   { name:'Reading Lantern', art:'🏮', text:'Max HP +12 (and heal 12).' },
+};
+
+export const NODE_META = {
+  battle:  { icon:'⚔', label:'Battle' },
+  elite:   { icon:'💀', label:'Elite' },
+  rest:    { icon:'🔥', label:'Rest' },
+  shop:    { icon:'🛒', label:'Shop' },
+  event:   { icon:'❓', label:'Event' },
+  treasure:{ icon:'🎁', label:'Treasure' },
+  boss:    { icon:'🐉', label:'BOSS' },
+};
